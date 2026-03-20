@@ -1,0 +1,635 @@
+import { useState, useEffect, useRef } from "react";
+
+const COLORS = {
+  cream: "#FFF8F0",
+  warmWhite: "#FFFDFB",
+  terracotta: "#C4654A",
+  terracottaLight: "#D4836B",
+  terracottaDark: "#A8503A",
+  charcoal: "#2D2A26",
+  warmGray: "#6B6560",
+  lightGray: "#E8E2DC",
+  sand: "#F0E6D9",
+  accent: "#E8956A",
+};
+
+const AnimatedStat = ({ end, suffix = "", label, delay = 0 }) => {
+  const [val, setVal] = useState(0);
+  const [started, setStarted] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) setStarted(true); },
+      { threshold: 0.3 }
+    );
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!started) return;
+    const timeout = setTimeout(() => {
+      let start = 0;
+      const dur = 1500;
+      const step = (ts) => {
+        if (!start) start = ts;
+        const p = Math.min((ts - start) / dur, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        setVal(Math.floor(eased * end));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, delay);
+    return () => clearTimeout(timeout);
+  }, [started, end, delay]);
+
+  return (
+    <div ref={ref} style={{ textAlign: "center", padding: "16px 8px" }}>
+      <div style={{ fontSize: 40, fontWeight: 700, color: COLORS.terracotta, lineHeight: 1 }}>
+        {val}{suffix}
+      </div>
+      <div style={{ fontSize: 13, color: COLORS.warmGray, marginTop: 6, fontWeight: 500, letterSpacing: 0.5 }}>
+        {label}
+      </div>
+    </div>
+  );
+};
+
+const SkillBar = ({ name, level, delay = 0 }) => {
+  const [width, setWidth] = useState(0);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) setTimeout(() => setWidth(level), delay); },
+      { threshold: 0.2 }
+    );
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, [level, delay]);
+
+  return (
+    <div ref={ref} style={{ marginBottom: 14 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: COLORS.charcoal }}>{name}</span>
+        <span style={{ fontSize: 12, color: COLORS.warmGray }}>{level}%</span>
+      </div>
+      <div style={{ height: 6, background: COLORS.lightGray, borderRadius: 3, overflow: "hidden" }}>
+        <div style={{
+          height: "100%", width: `${width}%`, background: `linear-gradient(90deg, ${COLORS.terracotta}, ${COLORS.accent})`,
+          borderRadius: 3, transition: "width 1.2s cubic-bezier(0.25,0.46,0.45,0.94)"
+        }} />
+      </div>
+    </div>
+  );
+};
+
+const roles = [
+  {
+    co: "Lyft", title: "Technical Recruiter — Core Engineering", dates: "Oct 2024 — Present", location: "Toronto, Canada",
+    color: "#EA0B8C",
+    summary: "Leading full-cycle technical recruiting for Lyft's core engineering org, partnering with PDT/VP-level leaders on data-driven hiring strategies across North America.",
+    achievements: [
+      "Proactively source talent across diverse channels, meeting or exceeding hiring goals",
+      "Partner and advise PDT/VP-level leaders independently on hiring strategy",
+      "Drive robust data-driven strategies via QBR updates and market strategy reports",
+      "Champion Lyft's belonging & inclusion initiatives, increasing top-of-funnel representation",
+      "Mentor and coach peers across the Talent Acquisition team",
+      "Independently drive TA projects and OKRs, balancing cross-functional priorities",
+    ]
+  },
+  {
+    co: "ParaMed", title: "Scheduling Coordinator", dates: "Oct 2023 — Oct 2024", location: "Canada",
+    color: "#2E86AB",
+    summary: "Coordinated scheduling operations for home healthcare services across Canada, ensuring efficient resource allocation and service delivery.",
+    achievements: [
+      "Managed complex scheduling logistics for healthcare professionals across multiple regions",
+      "Optimized coordination workflows to improve service delivery timelines",
+    ]
+  },
+  {
+    co: "ThoughtWorks", title: "Senior Technical Recruiter (Engineering)", dates: "Nov 2019 — Sep 2023", location: "India & Global",
+    color: "#6A3D9A",
+    summary: "Managed full-cycle recruitment globally across Banking, Retail, Finance, Healthcare, Insurance and IT for a leading technology consultancy. Led global projects on AI-powered interview tools and recruitment training.",
+    achievements: [
+      "Full-cycle recruitment from requisition approvals to offers across global accounts",
+      "Collaborated on a global project to implement AI interview tools for recruitment workflows",
+      "Organized global recruitment training sessions including 'How to Source via Instagram'",
+      "Streamlined interview scheduling, reducing admin task time by 20%",
+      "Implemented a 'Meet & Greet' onboarding system, increasing joining ratio by 25%",
+      "Maintained Greenhouse data hygiene, reporting, and scorecard compliance",
+      "Participated in Recruitment Leadership Development Program",
+    ]
+  },
+  {
+    co: "Equiniti", title: "Senior Technical Recruiter", dates: "Jun 2019 — Oct 2019", location: "India",
+    color: "#1B7A3D",
+    summary: "Supported recruitment objectives at this investment banking firm, managing candidate pipelines through Greenhouse ATS.",
+    achievements: [
+      "Maintained candidate data integrity in Greenhouse ATS",
+      "Supported achievement of recruiting objectives for investment banking roles",
+    ]
+  },
+  {
+    co: "DevOn", title: "Senior Talent Acquisition Specialist", dates: "Sep 2018 — May 2019", location: "India",
+    color: "#E07A2F",
+    summary: "Recruited for DevOps and Agile software development specialists at a technology company focused on modern engineering practices.",
+    achievements: [
+      "Conducted face-to-face interviews and assessed technical qualifications",
+      "Sourced and placed candidates for DevOps and Agile development teams",
+    ]
+  },
+  {
+    co: "ColorTokens", title: "Senior Technical Recruiter (RPO)", dates: "Dec 2017 — Aug 2018", location: "India",
+    color: "#D63B4E",
+    summary: "Spearheaded recruitment during ColorTokens' stealth-mode startup phase via RPO with Wenger & Watson, rapidly scaling a high-performing tech team.",
+    achievements: [
+      "Built a large-scale tech team during stealth-mode startup phase",
+      "Collaborated directly with US-based VP and AVP on recruitment strategy",
+      "Managed end-to-end recruitment: sourcing, scheduling, and hiring manager debriefs",
+    ]
+  },
+  {
+    co: "Covenant Consultant", title: "Senior Recruiter", dates: "Jun 2014 — Nov 2017", location: "India",
+    color: "#4A6FA5",
+    summary: "Recruited top technical talent for marquee clients including Goldman Sachs, ADP, Freshworks, Bank of America, DE Shaw, and Inautix (BNY Mellon).",
+    achievements: [
+      "Recognized as 'Employee of the Year' for two consecutive years",
+      "Sourced via Naukri, LinkedIn, Xray, Dribbble, StackOverflow, and GitHub",
+      "Recruited for Goldman Sachs, ADP, Freshworks, Bank of America, DE Shaw, and more",
+      "Managed client relationships with regular progress updates and satisfaction tracking",
+    ]
+  }
+];
+
+const projects = [
+  {
+    title: "AI Interview Tools — Global Implementation",
+    tag: "AI & Innovation",
+    tagColor: COLORS.terracotta,
+    summary: "Led a global project at ThoughtWorks to implement AI-powered interview tools, transforming the recruitment workflow and candidate experience.",
+    details: [
+      "Collaborated with global recruitment leadership on tool evaluation and rollout",
+      "Improved interview experience consistency across multiple regions",
+      "Part of the Recruitment Leadership Development Program at ThoughtWorks",
+      "Recognized by peers for stakeholder management and on-time delivery",
+    ]
+  },
+  {
+    title: "How to Source via Instagram",
+    tag: "Training & Thought Leadership",
+    tagColor: "#2E86AB",
+    summary: "Organized and delivered a global recruitment training session on leveraging Instagram as a sourcing channel — a creative approach to social media hiring.",
+    details: [
+      "Published LinkedIn article on Instagram recruitment hacks, widely shared in the TA community",
+      "Covered bio optimization, hashtag strategies, and candidate engagement techniques",
+      "Praised by ThoughtWorks colleagues as innovative and practical content",
+    ]
+  },
+  {
+    title: "Lyft Recruitment Strategy — Harvard Case Feature",
+    tag: "Strategic Impact",
+    tagColor: "#6A3D9A",
+    summary: "Contributed to Lyft's recruitment strategy that was featured on the Harvard Business Publishing website — a landmark recognition for the TA team.",
+    details: [
+      "Part of the recruiting team whose strategy earned Harvard Business Publishing recognition",
+      "Developed data-driven approaches to engineering talent acquisition",
+    ]
+  },
+  {
+    title: "Content Creation — DudeNaresh",
+    tag: "Personal Brand",
+    tagColor: COLORS.accent,
+    summary: "Runs YouTube and Instagram channels covering lifestyle, travel, moto vlogging, and job search tips — building a personal brand that bridges recruiting expertise with creative storytelling.",
+    details: [
+      "YouTube channel: @DudeNaresh — lifestyle, travel, moto vlogging",
+      "Instagram: @iamdudenaresh — content creation and community building",
+      "Shares job search tips and career advice through engaging video content",
+    ]
+  }
+];
+
+const RoleCard = ({ role, index }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div
+      onClick={() => setOpen(!open)}
+      style={{
+        background: "#fff", borderRadius: 12, padding: "20px 24px", marginBottom: 12,
+        cursor: "pointer", border: `1px solid ${COLORS.lightGray}`,
+        transition: "all 0.3s ease", boxShadow: open ? "0 4px 20px rgba(0,0,0,0.08)" : "0 1px 4px rgba(0,0,0,0.04)",
+        transform: open ? "scale(1.01)" : "scale(1)",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flex: 1 }}>
+          <div style={{
+            width: 10, height: 10, borderRadius: "50%", background: role.color, flexShrink: 0, marginTop: 4
+          }} />
+          <div>
+            <div style={{ fontSize: 17, fontWeight: 700, color: COLORS.charcoal }}>{role.co}</div>
+            <div style={{ fontSize: 14, color: COLORS.warmGray, marginTop: 2 }}>{role.title}</div>
+            <div style={{ fontSize: 12, color: COLORS.terracottaLight, marginTop: 2 }}>{role.dates} · {role.location}</div>
+          </div>
+        </div>
+        <div style={{
+          fontSize: 18, color: COLORS.warmGray, transition: "transform 0.3s ease",
+          transform: open ? "rotate(180deg)" : "rotate(0deg)", flexShrink: 0, marginTop: 4
+        }}>▾</div>
+      </div>
+      <div style={{
+        maxHeight: open ? 600 : 0, overflow: "hidden", transition: "max-height 0.4s ease, opacity 0.3s ease",
+        opacity: open ? 1 : 0,
+      }}>
+        <p style={{ fontSize: 14, color: COLORS.warmGray, lineHeight: 1.6, margin: "14px 0 10px 22px" }}>{role.summary}</p>
+        <div style={{ marginLeft: 22 }}>
+          {role.achievements.map((a, i) => (
+            <div key={i} style={{ display: "flex", gap: 8, marginBottom: 6, fontSize: 13, color: COLORS.charcoal, lineHeight: 1.5 }}>
+              <span style={{ color: COLORS.terracotta, flexShrink: 0 }}>▸</span>
+              <span>{a}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ProjectCard = ({ project, onClick }) => (
+  <div
+    onClick={onClick}
+    style={{
+      background: "#fff", borderRadius: 12, padding: "22px 24px", cursor: "pointer",
+      border: `1px solid ${COLORS.lightGray}`, transition: "all 0.3s ease",
+      boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
+    }}
+    onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.boxShadow = "0 8px 24px rgba(0,0,0,0.1)"; }}
+    onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "0 1px 4px rgba(0,0,0,0.04)"; }}
+  >
+    <span style={{
+      display: "inline-block", fontSize: 11, fontWeight: 600, color: project.tagColor,
+      background: `${project.tagColor}15`, padding: "3px 10px", borderRadius: 20, marginBottom: 10, letterSpacing: 0.3
+    }}>{project.tag}</span>
+    <div style={{ fontSize: 16, fontWeight: 700, color: COLORS.charcoal, marginBottom: 6 }}>{project.title}</div>
+    <div style={{ fontSize: 13, color: COLORS.warmGray, lineHeight: 1.5 }}>{project.summary}</div>
+    <div style={{ fontSize: 12, color: COLORS.terracotta, marginTop: 12, fontWeight: 600 }}>Click to view details →</div>
+  </div>
+);
+
+const Overlay = ({ project, onClose }) => (
+  <div onClick={onClose} style={{
+    position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.5)",
+    display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20,
+    animation: "fadeIn 0.25s ease"
+  }}>
+    <div onClick={e => e.stopPropagation()} style={{
+      background: COLORS.cream, borderRadius: 16, padding: "32px 28px", maxWidth: 540, width: "100%",
+      maxHeight: "80vh", overflowY: "auto", animation: "slideUp 0.3s ease"
+    }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        <span style={{
+          fontSize: 11, fontWeight: 600, color: project.tagColor,
+          background: `${project.tagColor}15`, padding: "3px 10px", borderRadius: 20
+        }}>{project.tag}</span>
+        <button onClick={onClose} style={{
+          background: "none", border: "none", fontSize: 22, cursor: "pointer", color: COLORS.warmGray, padding: 0, lineHeight: 1
+        }}>×</button>
+      </div>
+      <h2 style={{ fontSize: 22, fontWeight: 700, color: COLORS.charcoal, margin: "16px 0 10px" }}>{project.title}</h2>
+      <p style={{ fontSize: 14, color: COLORS.warmGray, lineHeight: 1.7, marginBottom: 18 }}>{project.summary}</p>
+      <div style={{ borderTop: `1px solid ${COLORS.lightGray}`, paddingTop: 16 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.charcoal, marginBottom: 10 }}>Key Details</div>
+        {project.details.map((d, i) => (
+          <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8, fontSize: 13, color: COLORS.charcoal, lineHeight: 1.5 }}>
+            <span style={{ color: COLORS.terracotta, flexShrink: 0 }}>▸</span>
+            <span>{d}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+export default function DigitalCV() {
+  const [tab, setTab] = useState("career");
+  const [overlay, setOverlay] = useState(null);
+  const [contactSent, setContactSent] = useState(false);
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+
+  const tabs = [
+    { id: "career", label: "My Career", icon: "💼" },
+    { id: "projects", label: "My Projects", icon: "🚀" },
+    { id: "personal", label: "My Personal Life", icon: "🌍" },
+  ];
+
+  const skills = [
+    { name: "Full-Cycle Recruiting", level: 95 },
+    { name: "Technical Sourcing", level: 92 },
+    { name: "Stakeholder Management", level: 90 },
+    { name: "Greenhouse ATS", level: 88 },
+    { name: "LinkedIn Recruiter", level: 95 },
+    { name: "Data-Driven Strategy", level: 85 },
+    { name: "Candidate Negotiation", level: 88 },
+    { name: "DEI Hiring Initiatives", level: 82 },
+  ];
+
+  const handleSubmit = () => {
+    if (formData.name && formData.email && formData.message) setContactSent(true);
+  };
+
+  return (
+    <div style={{ fontFamily: "'Inter', -apple-system, sans-serif", background: COLORS.cream, minHeight: "100vh", color: COLORS.charcoal }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: translateY(0) } }
+        * { box-sizing: border-box; }
+        ::selection { background: ${COLORS.terracotta}30; }
+        input:focus, textarea:focus { outline: none; border-color: ${COLORS.terracotta} !important; }
+      `}</style>
+
+      {overlay && <Overlay project={overlay} onClose={() => setOverlay(null)} />}
+
+      {/* Hero */}
+      <div style={{ background: `linear-gradient(135deg, ${COLORS.charcoal} 0%, #3D3832 100%)`, padding: "48px 24px 36px", textAlign: "center" }}>
+        <div style={{
+          width: 90, height: 90, borderRadius: "50%", margin: "0 auto 16px",
+          border: `3px solid ${COLORS.terracotta}`,
+          overflow: "hidden", boxShadow: "0 4px 20px rgba(0,0,0,0.3)"
+        }}>
+          <img
+            src="https://www.claude.ai/user-uploads/naresh-profile.jpg"
+            alt="Naresh Govindaraj"
+            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }}
+            onError={e => {
+              e.target.style.display = "none";
+              e.target.parentElement.style.background = `linear-gradient(135deg, ${COLORS.terracotta}, ${COLORS.accent})`;
+              e.target.parentElement.style.display = "flex";
+              e.target.parentElement.style.alignItems = "center";
+              e.target.parentElement.style.justifyContent = "center";
+              e.target.parentElement.innerHTML = '<span style="font-size:32px;font-weight:800;color:#fff;letter-spacing:-1px">NG</span>';
+            }}
+          />
+        </div>
+        <h1 style={{ fontSize: 28, fontWeight: 800, color: "#fff", margin: 0, letterSpacing: -0.5 }}>Naresh Govindaraj</h1>
+        <p style={{ fontSize: 15, color: COLORS.terracottaLight, margin: "6px 0 0", fontWeight: 500 }}>
+          Technical Recruiter — Core Engineering @ Lyft
+        </p>
+        <p style={{ fontSize: 13, color: "#9B9490", margin: "4px 0 0" }}>Toronto, Canada</p>
+
+        {/* Stats */}
+        <div style={{
+          display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8,
+          maxWidth: 520, margin: "28px auto 0"
+        }}>
+          <AnimatedStat end={9} suffix="+" label="Years Experience" delay={0} />
+          <AnimatedStat end={3000} suffix="+" label="Career Hires" delay={150} />
+          <AnimatedStat end={10} suffix="+" label="Countries" delay={300} />
+          <AnimatedStat end={17} suffix="" label="Recommendations" delay={450} />
+        </div>
+
+        {/* Social Links */}
+        <div style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 20 }}>
+          {[
+            { label: "LinkedIn", href: "https://www.linkedin.com/in/nareshgovindaraj/" },
+            { label: "YouTube", href: "https://www.youtube.com/@DudeNaresh" },
+            { label: "Instagram", href: "https://www.instagram.com/iamdudenaresh/" },
+          ].map(l => (
+            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" style={{
+              fontSize: 11, fontWeight: 600, color: COLORS.cream, background: "rgba(255,255,255,0.1)",
+              padding: "6px 14px", borderRadius: 20, textDecoration: "none", letterSpacing: 0.5,
+              transition: "background 0.2s ease",
+            }}
+              onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.2)"}
+              onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.1)"}
+            >{l.label}</a>
+          ))}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div style={{
+        display: "flex", justifyContent: "center", gap: 4, padding: "12px 16px",
+        background: COLORS.warmWhite, borderBottom: `1px solid ${COLORS.lightGray}`,
+        position: "sticky", top: 0, zIndex: 100
+      }}>
+        {tabs.map(t => (
+          <button key={t.id} onClick={() => setTab(t.id)} style={{
+            padding: "10px 20px", border: "none", borderRadius: 8, cursor: "pointer",
+            fontSize: 13, fontWeight: 600, transition: "all 0.25s ease",
+            background: tab === t.id ? COLORS.terracotta : "transparent",
+            color: tab === t.id ? "#fff" : COLORS.warmGray,
+          }}>
+            {t.icon} {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Content */}
+      <div style={{ maxWidth: 680, margin: "0 auto", padding: "28px 20px 60px" }}>
+
+        {/* CAREER TAB */}
+        {tab === "career" && (
+          <div style={{ animation: "slideUp 0.4s ease" }}>
+            {/* Summary */}
+            <div style={{ marginBottom: 28 }}>
+              <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 10 }}>About Me</h2>
+              <p style={{ fontSize: 14, lineHeight: 1.8, color: COLORS.warmGray }}>
+                With 9+ years of experience, I specialize in developing and executing recruiting plans for Technology and GTM roles across diverse global regions. My expertise spans both agency and in-house environments — from startups in stealth mode to global consultancies and one of North America's leading ride-sharing platforms. I've managed every phase of full-cycle recruiting, and I'm passionate about building diverse, high-performing teams through data-driven strategies and genuine human connection.
+              </p>
+            </div>
+
+            {/* Roles */}
+            <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 14 }}>Experience</h2>
+            <p style={{ fontSize: 13, color: COLORS.warmGray, marginBottom: 16 }}>Click any role to expand details ↓</p>
+            {roles.map((r, i) => <RoleCard key={i} role={r} index={i} />)}
+
+            {/* Skills */}
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "32px 0 16px" }}>Core Skills</h2>
+            <div style={{ background: "#fff", borderRadius: 12, padding: "20px 24px", border: `1px solid ${COLORS.lightGray}` }}>
+              {skills.map((s, i) => <SkillBar key={i} name={s.name} level={s.level} delay={i * 100} />)}
+            </div>
+
+            {/* Sourcing Tools */}
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "32px 0 14px" }}>Sourcing Toolkit</h2>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {["LinkedIn Recruiter", "Greenhouse ATS", "Google Xray", "GitHub", "StackOverflow", "Behance", "Dribbble", "Naukri", "Social 2.0"].map(t => (
+                <span key={t} style={{
+                  fontSize: 12, fontWeight: 600, color: COLORS.terracotta, background: `${COLORS.terracotta}12`,
+                  padding: "6px 14px", borderRadius: 20, border: `1px solid ${COLORS.terracotta}25`
+                }}>{t}</span>
+              ))}
+            </div>
+
+            {/* Education */}
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "32px 0 14px" }}>Education & Certifications</h2>
+            <div style={{ display: "grid", gap: 10 }}>
+              {[
+                { title: "Human Resource Management", org: "University of Toronto — School of Continuing Studies", icon: "🎓" },
+                { title: "B.E. in Electronics & Communication", org: "IIHE — Indian Institute of Higher Education", icon: "🎓" },
+                { title: "Certified Scrum Master", org: "Scrum Alliance", icon: "📜" },
+                { title: "Tech Sourcing Certification", org: "AmazingHiring", icon: "📜" },
+              ].map((e, i) => (
+                <div key={i} style={{
+                  background: "#fff", borderRadius: 10, padding: "14px 18px", display: "flex", gap: 12,
+                  alignItems: "center", border: `1px solid ${COLORS.lightGray}`
+                }}>
+                  <span style={{ fontSize: 20 }}>{e.icon}</span>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: COLORS.charcoal }}>{e.title}</div>
+                    <div style={{ fontSize: 12, color: COLORS.warmGray }}>{e.org}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Roles Hired For */}
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "32px 0 14px" }}>Roles I've Hired For</h2>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {["Backend Engineers", "Frontend Engineers", "Full-Stack Engineers", "Staff Engineers", "Engineering Managers", "Product Designers", "UI/UX Designers", "Data Scientists", "Data Analytics", "ML Engineers", "AI Engineers", "Business Analysts", "Product Managers", "SREs", "Program Managers"].map(r => (
+                <span key={r} style={{
+                  fontSize: 12, fontWeight: 500, color: COLORS.charcoal, background: COLORS.sand,
+                  padding: "5px 12px", borderRadius: 6
+                }}>{r}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* PROJECTS TAB */}
+        {tab === "projects" && (
+          <div style={{ animation: "slideUp 0.4s ease" }}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 6 }}>Featured Projects</h2>
+            <p style={{ fontSize: 13, color: COLORS.warmGray, marginBottom: 20 }}>Click any project to see the full breakdown</p>
+            <div style={{ display: "grid", gap: 14 }}>
+              {projects.map((p, i) => <ProjectCard key={i} project={p} onClick={() => setOverlay(p)} />)}
+            </div>
+          </div>
+        )}
+
+        {/* PERSONAL TAB */}
+        {tab === "personal" && (
+          <div style={{ animation: "slideUp 0.4s ease" }}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 6 }}>Beyond the Resume</h2>
+            <p style={{ fontSize: 14, color: COLORS.warmGray, lineHeight: 1.7, marginBottom: 24 }}>
+              I believe the best recruiters are the ones who live full, curious lives outside of work. Here's a bit about what makes me, me.
+            </p>
+
+            <div style={{ display: "grid", gap: 14 }}>
+              {[
+                { icon: "🎬", title: "Content Creator", desc: "I run @DudeNaresh on YouTube and Instagram — covering lifestyle, travel, moto vlogging, and job search tips. I love turning everyday moments into stories worth sharing.", links: [
+                  { label: "YouTube", href: "https://www.youtube.com/@DudeNaresh" },
+                  { label: "Instagram", href: "https://www.instagram.com/iamdudenaresh/" },
+                ]},
+                { icon: "✈️", title: "Traveler", desc: "From India to Canada and everywhere in between — I've worked and lived across multiple countries. Travel fuels my perspective and keeps me grounded." },
+                { icon: "📚", title: "Reader", desc: "I'm always working through a book — whether it's about leadership, technology, or a good travel memoir." },
+                { icon: "🎮", title: "Gamer", desc: "PS5 is my downtime companion. Nothing like unwinding with a great game after a long day of sourcing and stakeholder calls." },
+              ].map((item, i) => (
+                <div key={i} style={{
+                  background: "#fff", borderRadius: 12, padding: "22px 24px",
+                  border: `1px solid ${COLORS.lightGray}`, transition: "all 0.25s ease",
+                }}
+                  onMouseEnter={e => e.currentTarget.style.boxShadow = "0 4px 16px rgba(0,0,0,0.06)"}
+                  onMouseLeave={e => e.currentTarget.style.boxShadow = "none"}
+                >
+                  <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
+                    <span style={{ fontSize: 28 }}>{item.icon}</span>
+                    <div>
+                      <div style={{ fontSize: 16, fontWeight: 700, color: COLORS.charcoal, marginBottom: 4 }}>{item.title}</div>
+                      <div style={{ fontSize: 13, color: COLORS.warmGray, lineHeight: 1.6 }}>{item.desc}</div>
+                      {item.links && (
+                        <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+                          {item.links.map(l => (
+                            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" style={{
+                              fontSize: 12, fontWeight: 600, color: COLORS.terracotta, textDecoration: "none",
+                              padding: "4px 12px", borderRadius: 16, border: `1px solid ${COLORS.terracotta}40`,
+                            }}>{l.label} ↗</a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Values */}
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "32px 0 14px" }}>What I Value</h2>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              {[
+                { emoji: "🤝", val: "Genuine Connection" },
+                { emoji: "🌍", val: "Diversity & Inclusion" },
+                { emoji: "📈", val: "Continuous Learning" },
+                { emoji: "💡", val: "Creative Problem Solving" },
+              ].map((v, i) => (
+                <div key={i} style={{
+                  background: COLORS.sand, borderRadius: 10, padding: "16px 18px",
+                  textAlign: "center", fontSize: 13, fontWeight: 600, color: COLORS.charcoal
+                }}>
+                  <div style={{ fontSize: 24, marginBottom: 6 }}>{v.emoji}</div>
+                  {v.val}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Contact Section — always visible at bottom */}
+        <div style={{
+          marginTop: 48, borderTop: `1px solid ${COLORS.lightGray}`, paddingTop: 32
+        }}>
+          <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 6, textAlign: "center" }}>Let's Connect</h2>
+          <p style={{ fontSize: 13, color: COLORS.warmGray, textAlign: "center", marginBottom: 8 }}>
+            Interested in working together? Reach out directly or use the form below.
+          </p>
+          <div style={{ display: "flex", justifyContent: "center", gap: 16, marginBottom: 24 }}>
+            <a href="mailto:naresh.govindaraj25@gmail.com" style={{ fontSize: 13, color: COLORS.terracotta, textDecoration: "none", fontWeight: 600 }}>
+              naresh.govindaraj25@gmail.com
+            </a>
+          </div>
+
+          {!contactSent ? (
+            <div style={{ maxWidth: 440, margin: "0 auto", display: "grid", gap: 10 }}>
+              <input placeholder="Your name" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })}
+                style={{
+                  padding: "12px 16px", borderRadius: 8, border: `1px solid ${COLORS.lightGray}`,
+                  fontSize: 14, background: "#fff", fontFamily: "inherit", transition: "border-color 0.2s"
+                }} />
+              <input placeholder="Your email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })}
+                style={{
+                  padding: "12px 16px", borderRadius: 8, border: `1px solid ${COLORS.lightGray}`,
+                  fontSize: 14, background: "#fff", fontFamily: "inherit", transition: "border-color 0.2s"
+                }} />
+              <textarea placeholder="Your message" rows={4} value={formData.message} onChange={e => setFormData({ ...formData, message: e.target.value })}
+                style={{
+                  padding: "12px 16px", borderRadius: 8, border: `1px solid ${COLORS.lightGray}`,
+                  fontSize: 14, background: "#fff", fontFamily: "inherit", resize: "vertical", transition: "border-color 0.2s"
+                }} />
+              <button onClick={handleSubmit} style={{
+                padding: "12px", borderRadius: 8, border: "none", cursor: "pointer",
+                fontSize: 14, fontWeight: 700, color: "#fff",
+                background: `linear-gradient(135deg, ${COLORS.terracotta}, ${COLORS.accent})`,
+                transition: "opacity 0.2s",
+                opacity: (formData.name && formData.email && formData.message) ? 1 : 0.5,
+              }}>Send Message</button>
+            </div>
+          ) : (
+            <div style={{ textAlign: "center", padding: "24px", background: `${COLORS.terracotta}10`, borderRadius: 12 }}>
+              <div style={{ fontSize: 28, marginBottom: 8 }}>✉️</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: COLORS.charcoal }}>Message received!</div>
+              <div style={{ fontSize: 13, color: COLORS.warmGray, marginTop: 4 }}>Thanks for reaching out — I'll get back to you soon.</div>
+            </div>
+          )}
+
+          {/* Footer */}
+          <div style={{ textAlign: "center", marginTop: 36, paddingTop: 20, borderTop: `1px solid ${COLORS.lightGray}` }}>
+            <p style={{ fontSize: 12, color: COLORS.warmGray }}>
+              Built with curiosity & AI · © 2026 Naresh Govindaraj
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
